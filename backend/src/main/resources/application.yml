@@ -1,0 +1,58 @@
+server:
+  port: ${BACKEND_PORT:3000}
+
+spring:
+  application:
+    name: campusconnect-backend
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sreevidya_db
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: campusconnect-local
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.campusconnect.messaging"
+        spring.json.value.default.type: "com.campusconnect.messaging.AdmissionEvent"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    org.springframework.kafka: INFO
+    org.hibernate.SQL: INFO
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-ms: 3600000    
